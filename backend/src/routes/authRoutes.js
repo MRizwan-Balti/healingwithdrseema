@@ -1,0 +1,24 @@
+import { Router } from 'express';
+import { validate } from '../middleware/validateRequest.js';
+import { protect } from '../middleware/authMiddleware.js';
+import { authLimiter, loginAccountLimiter } from '../middleware/rateLimiters.js';
+import { registerSchema, loginSchema, forgotSchema, resetSchema, profileSchema } from '../validators/authValidators.js';
+import {
+  register, login, logout, me, updateProfile,
+  forgotPassword, resetPassword, socialLogin, googleLogin, appleAuth,
+} from '../controllers/authController.js';
+
+const router = Router();
+
+router.post('/register', authLimiter, validate(registerSchema), register);
+router.post('/login', authLimiter, validate(loginSchema), loginAccountLimiter, login);
+router.post('/google', authLimiter, googleLogin);
+router.post('/apple', authLimiter, appleAuth);
+router.post('/social-login', authLimiter, socialLogin); // permanently disabled (returns 410)
+router.post('/logout', logout);
+router.get('/me', protect, me);
+router.patch('/profile', protect, validate(profileSchema), updateProfile);
+router.post('/forgot-password', authLimiter, validate(forgotSchema), forgotPassword);
+router.post('/reset-password', authLimiter, validate(resetSchema), resetPassword);
+
+export default router;
