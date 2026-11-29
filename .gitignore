@@ -1,7 +1,12 @@
 # secrets — NEVER commit these
 .env
+front.env
+back.env
+seed.js
+
 .env.*
-!.env.example
+
+.env.example
 
 # dependencies / build output
 node_modules/
